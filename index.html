@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>Aera — Messenger</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --bg:#07080b;
+    --bg2:#0b0d11;
+    --glass:rgba(20,23,29,.72);
+    --glass2:rgba(255,255,255,.055);
+    --glass3:rgba(255,255,255,.085);
+    --line:rgba(255,255,255,.09);
+    --text:#f5f6f8;
+    --muted:#8d939e;
+    --blue:#7598ff;
+    --blue2:#5278ee;
+    --green:#58d68c;
+    --red:#ff6677;
+    --shadow:0 25px 80px rgba(0,0,0,.45);
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+}
+
+body{
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "Segoe UI",
+        sans-serif;
+
+    color:var(--text);
+
+    background:
+        radial-gradient(
+            900px 600px at 75% -15%,
+            rgba(82,115,255,.17),
+            transparent 65%
+        ),
+        radial-gradient(
+            700px 600px at -15% 110%,
+            rgba(77,108,255,.09),
+            transparent 65%
+        ),
+        var(--bg);
+}
+
+button,
+input{
+    font:inherit;
+}
+
+button{
+    border:0;
+    color:inherit;
+    cursor:pointer;
+}
+
+.app{
+    height:100%;
+    display:grid;
+    grid-template-columns:74px 290px minmax(0,1fr);
+    gap:10px;
+    padding:10px;
+}
+
+.glass{
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.075),
+            rgba(255,255,255,.025)
+        );
+
+    border:1px solid var(--line);
+
+    backdrop-filter:
+        blur(32px)
+        saturate(145%);
+
+    -webkit-backdrop-filter:
+        blur(32px)
+        saturate(145%);
+
+    box-shadow:var(--shadow);
+}
+
+/* =========================
+   SERVERS
+========================= */
+
+.servers{
+    border-radius:26px;
+    padding:10px 9px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+}
+
+.aera-logo{
+    width:50px;
+    height:50px;
+
+    border-radius:17px;
+
+    display:grid;
+    place-items:center;
+
+    font-size:21px;
+    font-weight:900;
+
+    background:
+        linear-gradient(
+            145deg,
+            #a6bcff,
+            #4d70e8
+        );
+
+    box-shadow:
+        0 12px 35px rgba(75,105,240,.3);
+}
+
+.server{
+    width:50px;
+    height:50px;
+
+    border-radius:17px;
+
+    display:grid;
+    place-items:center;
+
+    background:rgba(255,255,255,.045);
+
+    color:#9ca2ad;
+
+    font-weight:800;
+
+    transition:
+        transform .2s,
+        background .2s,
+        border-radius .2s;
+}
+
+.server:hover{
+    background:rgba(255,255,255,.09);
+    transform:translateY(-2px);
+}
+
+.server.active{
+    background:rgba(117,152,255,.17);
+    color:white;
+    border-radius:15px;
+}
+
+.server-add{
+    color:#63d990;
+}
+
+.divider{
+    width:35px;
+    height:1px;
+    background:var(--line);
+    margin:2px 0;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar{
+    border-radius:26px;
+    overflow:hidden;
+
+    display:flex;
+    flex-direction:column;
+
+    min-width:0;
+}
+
+.sidebar-title{
+    height:68px;
+
+    display:flex;
+    align-items:center;
+
+    padding:0 18px;
+
+    border-bottom:1px solid var(--line);
+
+    font-size:17px;
+    font-weight:800;
+}
+
+.search{
+    margin:13px;
+    position:relative;
+}
+
+.search-icon{
+    position:absolute;
+
+    left:13px;
+    top:9px;
+
+    color:#707782;
+}
+
+.search input{
+    width:100%;
+    height:41px;
+
+    border-radius:13px;
+
+    border:1px solid var(--line);
+
+    outline:none;
+
+    background:rgba(255,255,255,.045);
+
+    color:white;
+
+    padding:0 13px 0 37px;
+}
+
+.search input::placeholder{
+    color:#707680;
+}
+
+.section-title{
+    padding:3px 14px 7px;
+
+    color:#707680;
+
+    font-size:10px;
+
+    letter-spacing:.1em;
+
+    text-transform:uppercase;
+}
+
+.channels{
+    flex:1;
+
+    overflow:auto;
+
+    padding:0 8px 10px;
+}
+
+.channel{
+    height:40px;
+
+    display:flex;
+    align-items:center;
+
+    gap:10px;
+
+    padding:0 11px;
+
+    border-radius:12px;
+
+    color:#979da7;
+
+    font-size:13px;
+
+    transition:.18s;
+}
+
+.channel:hover{
+    background:rgba(255,255,255,.045);
+    color:white;
+}
+
+.channel.active{
+    background:rgba(255,255,255,.085);
+    color:white;
+}
+
+.channel-icon{
+    width:18px;
+
+    color:#747b85;
+
+    text-align:center;
+}
+
+.channel.active .channel-icon{
+    color:#aabfff;
+}
+
+/* =========================
+   USER
+========================= */
+
+.user-area{
+    border-top:1px solid var(--line);
+    padding:10px;
+}
+
+.user-card{
+    display:flex;
+    align-items:center;
+
+    gap:10px;
+
+    padding:8px;
+
+    border-radius:16px;
+
+    background:rgba(255,255,255,.045);
+}
+
+.avatar{
+    width:40px;
+    height:40px;
+
+    border-radius:13px;
+
+    display:grid;
+    place-items:center;
+
+    flex:none;
+
+    background:
+        linear-gradient(
+            145deg,
+            #4d5872,
+            #242a36
+        );
+
+    font-weight:800;
+
+    position:relative;
+}
+
+.online{
+    position:absolute;
+
+    right:-2px;
+    bottom:-2px;
+
+    width:11px;
+    height:11px;
+
+    border-radius:50%;
+
+    background:var(--green);
+
+    border:2px solid #17191e;
+}
+
+.user-info{
+    min-width:0;
+    flex:1;
+}
+
+.user-info b{
+    display:block;
+
+    font-size:12px;
+}
+
+.user-info span{
+    display:block;
+
+    margin-top:2px;
+
+    color:var(--green);
+
+    font-size:9px;
+}
+
+.settings-button{
+    width:34px;
+    height:34px;
+
+    border-radius:11px;
+
+    background:rgba(255,255,255,.045);
+
+    transition:.18s;
+}
+
+.settings-button:hover{
+    background:rgba(255,255,255,.09);
+}
+
+/* =========================
+   CHAT
+========================= */
+
+.chat{
+    min-width:0;
+    min-height:0;
+
+    border-radius:26px;
+
+    overflow:hidden;
+
+    display:grid;
+
+    grid-template-rows:
+        68px
+        minmax(0,1fr)
+        80px;
+
+    position:relative;
+}
+
+/* HEADER */
+
+.chat-header{
+    display:flex;
+    align-items:center;
+
+    gap:11px;
+
+    padding:0 18px;
+
+    border-bottom:1px solid var(--line);
+
+    background:rgba(7,8,11,.25);
+}
+
+.chat-header .avatar{
+    width:40px;
+    height:40px;
+}
+
+.chat-title{
+    min-width:0;
+    flex:1;
+}
+
+.chat-title strong{
+    display:block;
+    font-size:14px;
+}
+
+.chat-title span{
+    display:block;
+
+    margin-top:2px;
+
+    color:var(--green);
+
+    font-size:10px;
+}
+
+.header-actions{
+    display:flex;
+    gap:6px;
+}
+
+.icon-button{
+    width:38px;
+    height:38px;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.045);
+
+    transition:.18s;
+}
+
+.icon-button:hover{
+    background:rgba(255,255,255,.09);
+
+    transform:translateY(-1px);
+}
+
+/* MESSAGES */
+
+.messages{
+    overflow:auto;
+
+    padding:
+        25px
+        max(4%,35px)
+        30px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+}
+
+.date{
+    align-self:center;
+
+    margin-bottom:12px;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    border:1px solid var(--line);
+
+    background:rgba(255,255,255,.04);
+
+    color:#777e88;
+
+    font-size:10px;
+}
+
+.message{
+    max-width:min(720px,82%);
+
+    display:flex;
+
+    gap:9px;
+
+    animation:
+        messageIn .2s ease;
+}
+
+.message.me{
+    align-self:flex-end;
+
+    flex-direction:row-reverse;
+}
+
+.message .avatar{
+    width:32px;
+    height:32px;
+
+    border-radius:10px;
+
+    font-size:10px;
+
+    margin-top:3px;
+}
+
+.message-content{
+    min-width:0;
+}
+
+.author{
+    margin:0 0 4px 3px;
+
+    color:#aeb4be;
+
+    font-size:10px;
+}
+
+.bubble{
+    padding:10px 13px;
+
+    border-radius:
+        18px
+        18px
+        18px
+        6px;
+
+    border:1px solid var(--line);
+
+    background:rgba(255,255,255,.055);
+
+    font-size:13px;
+
+    line-height:1.45;
+
+    word-break:break-word;
+}
+
+.message.me .bubble{
+    border-radius:
+        18px
+        18px
+        6px
+        18px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #789aff,
+            #5273dc
+        );
+
+    border-color:rgba(255,255,255,.12);
+}
+
+.meta{
+    margin-top:4px;
+
+    text-align:right;
+
+    color:rgba(255,255,255,.42);
+
+    font-size:9px;
+}
+
+/* COMPOSER */
+
+.composer{
+    display:flex;
+    align-items:center;
+
+    gap:8px;
+
+    padding:12px 15px;
+
+    border-top:1px solid var(--line);
+
+    background:rgba(7,8,11,.28);
+}
+
+.composer-box{
+    flex:1;
+
+    min-width:0;
+
+    display:flex;
+    align-items:center;
+
+    gap:5px;
+
+    padding:3px 5px 3px 13px;
+
+    border-radius:19px;
+
+    border:1px solid var(--line);
+
+    background:rgba(255,255,255,.045);
+}
+
+.composer-box input{
+    flex:1;
+
+    min-width:0;
+
+    height:42px;
+
+    border:0;
+    outline:0;
+
+    background:transparent;
+
+    color:white;
+}
+
+.composer-box input::placeholder{
+    color:#737984;
+}
+
+.send{
+    width:42px;
+    height:42px;
+
+    border-radius:15px;
+
+    background:var(--blue);
+
+    font-size:17px;
+
+    transition:.18s;
+}
+
+.send:hover{
+    transform:scale(1.04);
+}
+
+/* =========================
+   SETTINGS PANEL
+========================= */
+
+.settings-panel{
+    position:absolute;
+
+    top:78px;
+    right:18px;
+
+    width:280px;
+
+    padding:16px;
+
+    border-radius:20px;
+
+    display:none;
+
+    z-index:20;
+}
+
+.settings-panel.open{
+    display:block;
+
+    animation:panelIn .18s ease;
+}
+
+.settings-panel h3{
+    margin:0 0 13px;
+
+    font-size:14px;
+}
+
+.setting{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:11px;
+
+    margin:6px 0;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.045);
+
+    color:#dce0e6;
+
+    font-size:12px;
+}
+
+.green{
+    color:var(--green);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+.mobile-nav{
+    display:none;
+}
+
+@media(max-width:850px){
+
+    body{
+        overflow:hidden;
+    }
+
+    .app{
+        display:block;
+
+        padding:0;
+    }
+
+    .servers,
+    .sidebar{
+        display:none;
+    }
+
+    .chat{
+        width:100%;
+        height:100%;
+
+        border-radius:0;
+
+        grid-template-rows:
+            64px
+            minmax(0,1fr)
+            75px;
+    }
+
+    .chat-header{
+        padding:0 12px;
+    }
+
+    .messages{
+        padding:
+            18px
+            12px
+            75px;
+    }
+
+    .message{
+        max-width:91%;
+    }
+
+    .mobile-nav{
+        display:flex;
+
+        position:fixed;
+
+        z-index:50;
+
+        left:12px;
+        right:12px;
+        bottom:10px;
+
+        height:55px;
+
+        border-radius:19px;
+
+        align-items:center;
+        justify-content:space-around;
+    }
+
+    .mobile-nav button{
+        width:45px;
+        height:45px;
+
+        border-radius:14px;
+
+        background:transparent;
+
+        color:#858b95;
+
+        font-size:18px;
+    }
+
+    .mobile-nav button.active{
+        color:#a9bcff;
+
+        background:rgba(255,255,255,.06);
+    }
+
+    .header-actions .icon-button:nth-child(2){
+        display:none;
+    }
+
+    .settings-panel{
+        right:12px;
+        top:68px;
+    }
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes messageIn{
+    from{
+        opacity:0;
+        transform:translateY(5px);
+    }
+
+    to{
+        opacity:1;
+        transform:none;
+    }
+}
+
+@keyframes panelIn{
+    from{
+        opacity:0;
+        transform:translateY(-5px) scale(.98);
+    }
+
+    to{
+        opacity:1;
+        transform:none;
+    }
+}
+
+::-webkit-scrollbar{
+    width:6px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.10);
+
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SERVERS -->
+
+    <aside class="servers glass">
+
+        <div class="aera-logo">
+            A
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="server active">
+            ◉
+        </button>
+
+        <button class="server">
+            ✦
+        </button>
+
+        <button class="server">
+            G
+        </button>
+
+        <button class="server">
+            M
+        </button>
+
+        <div class="divider"></div>
+
+        <button class="server server-add">
+            +
+        </button>
+
+    </aside>
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar glass">
+
+        <div class="sidebar-title">
+            Aera
+        </div>
+
+        <div class="search">
+
+            <span class="search-icon">
+                ⌕
+            </span>
+
+            <input
+                id="search"
+                placeholder="Поиск"
+            >
+
+        </div>
+
+
+        <div class="section-title">
+            Личные сообщения
+        </div>
+
+
+        <div class="channels" id="channels">
+
+            <div
+                class="channel active"
+                data-chat="Алексей"
+            >
+                <span class="channel-icon">
+                    ●
+                </span>
+
+                Алексей
+            </div>
+
+
+            <div
+                class="channel"
+                data-chat="Мария"
+            >
+                <span class="channel-icon">
+                    ●
+                </span>
+
+                Мария
+            </div>
+
+
+            <div
+                class="channel"
+                data-chat="Команда Aera"
+            >
+                <span class="channel-icon">
+                    ▣
+                </span>
+
+                Команда Aera
+            </div>
+
+
+            <div
+                class="channel"
+                data-chat="Gaming"
+            >
+                <span class="channel-icon">
+                    ◇
+                </span>
+
+                Gaming
+            </div>
+
+
+            <div
+                class="section-title"
+                style="padding-left:4px;margin-top:16px"
+            >
+                Каналы
+            </div>
+
+
+            <div class="channel">
+                <span class="channel-icon">
+                    #
+                </span>
+
+                general
+            </div>
+
+            <div class="channel">
+                <span class="channel-icon">
+                    #
+                </span>
+
+                media
+            </div>
+
+            <div class="channel">
+                <span class="channel-icon">
+                    #
+                </span>
+
+                off-topic
+            </div>
+
+        </div>
+
+
+        <!-- USER -->
+
+        <div class="user-area">
+
+            <div class="user-card">
+
+                <div class="avatar">
+                    Е
+                    <span class="online"></span>
+                </div>
+
+                <div class="user-info">
+
+                    <b>
+                        Евгений
+                    </b>
+
+                    <span>
+                        В сети
+                    </span>
+
+                </div>
+
+                <button
+                    class="settings-button"
+                    id="settingsButton"
+                >
+                    ⚙
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CHAT -->
+
+    <main class="chat glass">
+
+        <header class="chat-header">
+
+            <div class="avatar">
+                А
+                <span class="online"></span>
+            </div>
+
+
+            <div class="chat-title">
+
+                <strong id="chatTitle">
+                    Алексей
+                </strong>
+
+                <span>
+                    в сети
+                </span>
+
+            </div>
+
+
+            <div class="header-actions">
+
+                <button class="icon-button">
+                    ⌕
+                </button>
+
+                <button
+                    class="icon-button"
+                    id="moreButton"
+                >
+                    ⋯
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- MESSAGES -->
+
+        <section
+            class="messages"
+            id="messages"
+        >
+
+            <div class="date">
+                Сегодня
+            </div>
+
+
+            <div class="message">
+
+                <div class="avatar">
+                    А
+                </div>
+
+                <div class="message-content">
+
+                    <div class="author">
+                        Алексей
+                    </div>
+
+                    <div class="bubble">
+                        Привет. Как тебе новая версия Aera?
+                    </div>
+
+                    <div class="meta">
+                        10:58
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="message me">
+
+                <div class="avatar">
+                    Е
+                </div>
+
+                <div class="message-content">
+
+                    <div class="bubble">
+                        Уже намного лучше. Сейчас делаю оболочку.
+                    </div>
+
+                    <div class="meta">
+                        10:59 · ✓✓
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="message">
+
+                <div class="avatar">
+                    А
+                </div>
+
+                <div class="message-content">
+
+                    <div class="author">
+                        Алексей
+                    </div>
+
+                    <div class="bubble">
+                        Главное, чтобы потом Firebase можно было подключить без переделки интерфейса.
+                    </div>
+
+                    <div class="meta">
+                        11:02
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMPOSER -->
+
+        <form
+            class="composer"
+            id="composer"
+        >
+
+            <button
+                type="button"
+                class="icon-button"
+            >
+                +
+            </button>
+
+
+            <div class="composer-box">
+
+                <input
+                    id="messageInput"
+                    placeholder="Написать сообщение…"
+                    autocomplete="off"
+                >
+
+
+                <button
+                    class="send"
+                    type="submit"
+                >
+                    ↑
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- SETTINGS -->
+
+        <div
+            class="settings-panel glass"
+            id="settingsPanel"
+        >
+
+            <h3>
+                Настройки Aera
+            </h3>
+
+
+            <div class="setting">
+                Тема
+                <span>
+                    AMOLED
+                </span>
+            </div>
+
+
+            <div class="setting">
+                Анимации
+                <span class="green">
+                    Вкл.
+                </span>
+            </div>
+
+
+            <div class="setting">
+                Статус
+                <span class="green">
+                    В сети
+                </span>
+            </div>
+
+
+            <div class="setting">
+                Версия
+                <span>
+                    2.0
+                </span>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE NAV -->
+
+<nav class="mobile-nav glass">
+
+    <button class="active">
+        ◉
+    </button>
+
+    <button>
+        ⌕
+    </button>
+
+    <button>
+        +
+    </button>
+
+    <button id="mobileSettings">
+        ⚙
+    </button>
+
+</nav>
+
+
+<script>
+
+/* =========================
+   MESSAGE SENDING
+========================= */
+
+const input =
+    document.getElementById("messageInput");
+
+const messages =
+    document.getElementById("messages");
+
+const composer =
+    document.getElementById("composer");
+
+
+function sendMessage(){
+
+    const text =
+        input.value.trim();
+
+    if(!text)
+        return;
+
+
+    const time =
+        new Date().toLocaleTimeString(
+            "ru-RU",
+            {
+                hour:"2-digit",
+                minute:"2-digit"
+            }
+        );
+
+
+    const message =
+        document.createElement("div");
+
+    message.className =
+        "message me";
+
+
+    message.innerHTML = `
+
+        <div class="avatar">
+            Е
+        </div>
+
+        <div class="message-content">
+
+            <div class="bubble"></div>
+
+            <div class="meta">
+                ${time} · ✓✓
+            </div>
+
+        </div>
+
+  
